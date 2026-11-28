@@ -1054,5 +1054,59 @@
 
         loadDataFromSheet();
     </script>
+
+    
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("alaune-content");
+    if (!container) return;
+
+    const observer = new MutationObserver(function () {
+        // Ne pas retraiter si le bouton est déjà installé
+        if (container.querySelector(".alaune-toggle-btn")) return;
+
+        // Cible le bloc de texte principal de "À la une"
+        const textEl = container.querySelector("p") || Array.from(container.querySelectorAll("div")).find(el => el.children.length === 0 && el.textContent.trim().length > 150);
+        if (!textEl) return;
+
+        const fullText = textEl.textContent.trim();
+        // Découpe le texte en phrases (., !, ?)
+        const sentences = fullText.match(/[^.!?]+[.!?]+(?:\s|$)/g);
+
+        if (sentences && sentences.length > 12) {
+            const shortText = sentences.slice(0, 12).join("").trim();
+            let expanded = false;
+
+            textEl.textContent = shortText + " ...";
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "alaune-toggle-btn mt-4 inline-flex items-center gap-2 text-orange-400 hover:text-orange-300 font-bold text-sm bg-orange-950/60 px-4 py-2 rounded-xl border border-orange-500/40 transition cursor-pointer";
+            btn.innerHTML = '<span>Lire la suite</span> <i class="fa-solid fa-chevron-down transition-transform duration-300"></i>';
+
+            btn.addEventListener("click", function () {
+                expanded = !expanded;
+                const icon = btn.querySelector("i");
+                const label = btn.querySelector("span");
+                if (expanded) {
+                    textEl.textContent = fullText;
+                    label.textContent = "Réduire le texte";
+                    icon.style.transform = "rotate(180deg)";
+                } else {
+                    textEl.textContent = shortText + " ...";
+                    label.textContent = "Lire la suite";
+                    icon.style.transform = "rotate(0deg)";
+                }
+            });
+
+            textEl.insertAdjacentElement("afterend", btn);
+        }
+    });
+
+    observer.observe(container, { childList: true, subtree: true });
+});
+</script>
+
+    
 </body>
 </html>
