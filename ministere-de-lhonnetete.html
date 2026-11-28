@@ -108,6 +108,16 @@
             line-height: 1 !important;
               }
 
+        /* Alignement parfait des boutons et icônes dans À la une */
+        #alaune-content a,
+        #alaune-content button {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.5rem !important;
+            vertical-align: middle !important;
+        }
+
         /* Étoiles en arrière-plan */
         .star { position: fixed; color: white; z-index: -1; opacity: var(--star-opacity); animation: twinkle var(--duration) infinite ease-in-out, moveStar var(--move-duration) linear infinite; transition: opacity 0.5s; }
         @keyframes twinkle { 0%, 100% { opacity: calc(0.2 * var(--star-opacity)); transform: scale(0.7); } 50% { opacity: var(--star-opacity); transform: scale(1.2); } }
@@ -175,6 +185,8 @@
         }
         
     </style>
+
+    
 </head>
 <body class="night-mode">
 
@@ -1107,9 +1119,6 @@
     setInterval(installerFlecheAlaUne, 800);
 })();
 </script>
-
-    
-
     
 </body>
 </html>
