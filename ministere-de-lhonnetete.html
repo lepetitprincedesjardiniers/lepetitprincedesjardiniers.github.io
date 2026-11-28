@@ -14,7 +14,7 @@
     <meta property="og:site_name" content="Ministère de l'honnêteté" />
 
     <!-- Script et style du traducteur Google personnalisé -->
-   <script type="text/javascript">
+      <script type="text/javascript">
         function googleTranslateElementInit() {
             new google.translate.TranslateElement({
                 pageLanguage: 'fr',
@@ -22,7 +22,6 @@
             }, 'google_translate_element');
         }
     </script>
-    <script type="text/javascript" src="//://google.com"></script>
     <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -57,24 +56,21 @@
         }
 
         /* Style élégant, large, long et discret du Traducteur à gauche */
-        #google_translate_element { 
+          #google_translate_element { 
             position: fixed; 
-            top: 20px; 
-            left: 20px; 
+            top: 10px; 
+            left: 85px; 
             z-index: 4000; 
             background: rgba(15, 23, 42, 0.85); 
-            padding: 10px 16px; 
-            border-radius: 16px; 
-            border: 1px solid rgba(249, 115, 22, 0.4); 
-            backdrop-filter: blur(10px); 
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5); 
-            transition: all 0.3s ease;
-            opacity: 0.9;
+            padding: 3px 10px; 
+            border-radius: 9999px; 
+            border: 1px solid rgba(249, 115, 22, 0.5); 
+            backdrop-filter: blur(8px); 
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); 
+            transition: all 0.2s ease;
         }
         #google_translate_element:hover { 
-            opacity: 1; 
-            border-color: rgba(249, 115, 22, 0.9);
-            transform: scale(1.02);
+            border-color: #fb923c;
         }
         .goog-te-combo {
             background: transparent !important;
@@ -82,43 +78,35 @@
             border: none !important;
             outline: none !important;
             font-family: inherit !important;
-            font-size: 13px !important;
-            font-weight: bold !important;
-            width: 170px !important;
-            padding: 4px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            width: 145px !important;
+            padding: 2px 0 !important;
             cursor: pointer;
+            opacity: 1 !important;
+        }
+        .goog-te-combo option {
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+        }
+        body.day-mode #google_translate_element {
+            background: rgba(255, 255, 255, 0.92);
         }
         body.day-mode .goog-te-combo {
             color: #1e1b4b !important;
         }
-        .goog-logo-link, .goog-te-gadget span { display: none !important; }
-        .goog-te-gadget { color: transparent !important; font-size: 0 !important; }
-
-        .desc-content { display: none; }
-        .desc-content.expanded { display: block; }
-        .arrow-icon { transition: transform 0.3s ease; }
-        .arrow-icon.rotated { transform: rotate(180deg); }
-        .iframe-container { -webkit-overflow-scrolling: touch; }
-
-        .desc-text {
-            display: -webkit-box;
-            -webkit-line-clamp: 5;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+        body.day-mode .goog-te-combo option {
+            background-color: #ffffff !important;
+            color: #1e1b4b !important;
         }
-        .desc-text.line-clamp-none {
-            display: block;
-            -webkit-line-clamp: unset;
-            overflow: visible;
+        .goog-logo-link, .goog-te-gadget span, .VIpgJd-ZVi9od-l4eHX-hSRGPd { 
+            display: none !important; 
         }
-        .desc-text,
-        #alaune-content p {
-            white-space: pre-line;
-            line-height: 1.75;
-            font-size: 1rem;
-            letter-spacing: 0.015em;
-            margin-bottom: 1.2rem;
-        }
+        .goog-te-gadget { 
+            color: transparent !important; 
+            font-size: 0 !important; 
+            line-height: 1 !important;
+              }
 
         /* Étoiles en arrière-plan */
         .star { position: fixed; color: white; z-index: -1; opacity: var(--star-opacity); animation: twinkle var(--duration) infinite ease-in-out, moveStar var(--move-duration) linear infinite; transition: opacity 0.5s; }
