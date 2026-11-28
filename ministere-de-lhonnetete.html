@@ -160,6 +160,20 @@
         #coffre-magique { position: fixed; font-size: 38px; z-index: 3500; cursor: pointer; transition: 4s ease-in-out; filter: drop-shadow(0 0 10px gold); opacity: 0.85; }
         .journal-volant { position: fixed; font-size: 34px; z-index: 3500; cursor: pointer; filter: drop-shadow(0 0 10px #f59e0b); transition: transform 8s linear; text-decoration: none; }
         .journal-volant:hover { transform: scale(1.3) rotate(20deg) !important; }
+
+ /* Aération garantie pour tout le texte de À la une */
+        #alaune-content,
+        #alaune-content p,
+        #alaune-content div {
+            white-space: pre-line;
+            line-height: 1.8 !important;
+            letter-spacing: 0.02em !important;
+            word-spacing: 0.05em !important;
+        }
+        #alaune-content p {
+            margin-bottom: 1.25rem !important;
+        }
+        
     </style>
 </head>
 <body class="night-mode">
