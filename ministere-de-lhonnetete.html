@@ -108,14 +108,19 @@
             line-height: 1 !important;
               }
 
-        /* Alignement parfait des boutons et icônes dans À la une */
-        #alaune-content a,
-        #alaune-content button {
+        /* Alignement parfait du texte et des flèches sur tous les boutons de la page */
+        a, button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        a i, button i, a svg, button svg {
             display: inline-flex !important;
             align-items: center !important;
-            justify-content: center !important;
-            gap: 0.5rem !important;
+            line-height: 1 !important;
             vertical-align: middle !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
         }
 
         /* Étoiles en arrière-plan */
