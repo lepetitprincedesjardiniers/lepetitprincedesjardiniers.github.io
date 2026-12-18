@@ -840,7 +840,9 @@
 
         let currentSelectedCategory = 'Tous';
 
-        let currentRefId = 0;
+        let currentArticleIndex = 0;
+
+        let currentResponseKey = '';
 
         let currentArticleTitle = '';
 
@@ -1288,6 +1290,22 @@
 
 
 
+        function getItemResponseKey(item, fallbackIndex) {
+
+            const rawLien = item && item.lien ? String(item.lien).trim() : '';
+
+            if (rawLien && rawLien !== '#') {
+
+                return rawLien.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+
+            }
+
+            return `${item?.date || ''}|${item?.titre || fallbackIndex}`;
+
+        }
+
+
+
         function parseDate(dateStr) {
 
             if (!dateStr) return 0;
@@ -1442,21 +1460,21 @@
 
 
 
-        function getResponsesForRef(refId) {
+        function getArticleResponses(key) {
 
-            return allResponses[refId] || [];
+            return allResponses[key] || [];
 
         }
 
 
 
-        function parseRawResponses(rawResponses) {
+        function parseResponsesString(rawResponses) {
 
-            const list = [];
+            const parsed = [];
 
-            if (!rawResponses) return list;
+            if (!rawResponses) return parsed;
 
-            rawResponses.split('||').forEach(respStr => {
+            String(rawResponses).split('||').forEach(respStr => {
 
                 const trimmed = respStr.trim();
 
@@ -1472,7 +1490,9 @@
 
                     const lastOpenParen = authorDate.lastIndexOf('(');
 
-                    let author = authorDate, respDate = "";
+                    let author = authorDate;
+
+                    let respDate = '';
 
                     if (lastOpenParen !== -1) {
 
@@ -1482,17 +1502,17 @@
 
                     }
 
-                    list.push({ author, text, date: respDate });
+                    parsed.push({ author, text, date: respDate });
 
                 } else {
 
-                    list.push({ author: "Citoyen", text: trimmed, date: "" });
+                    parsed.push({ author: 'Citoyen', text: trimmed, date: '' });
 
                 }
 
             });
 
-            return list;
+            return parsed;
 
         }
 
@@ -1516,9 +1536,11 @@
 
             const formData = new URLSearchParams();
 
+            formData.append('action', 'repondre');
+
             formData.append('position', 'reponse');
 
-            formData.append('ref_id', currentRefId);
+            formData.append('ref_id', currentResponseKey);
 
             formData.append('titre', author);
 
@@ -1544,13 +1566,31 @@
 
                 if (result.result === 'success') {
 
+                    if (!allResponses[currentResponseKey]) allResponses[currentResponseKey] = [];
+
+                    allResponses[currentResponseKey].push({
+
+                        author,
+
+                        text,
+
+                        date: new Date().toLocaleString('fr-FR')
+
+                    });
+
                     textInput.value = '';
 
                     authorInput.value = '';
 
-                    loadDataFromSheet();
+                    renderResponsesList();
 
-                    closeModal();
+                    document.getElementById('responses-count-badge').textContent = getArticleResponses(currentResponseKey).length;
+
+                    renderArticles();
+
+                    renderVideos();
+
+                    setTimeout(loadDataFromSheet, 1500);
 
                 } else {
 
@@ -1620,7 +1660,7 @@
 
             const countBadge = document.getElementById('responses-count-badge');
 
-            const responses = getResponsesForRef(currentRefId);
+            const responses = getArticleResponses(currentResponseKey);
 
             countBadge.textContent = responses.length;
 
@@ -1790,21 +1830,41 @@
 
 
 
-        function openModal(title, url, refId, isVideoModal = false, initialTab = 'reading') {
+        function openModal(title, url, index, isVideoModal = false, initialTab = 'reading', responseKey = '') {
 
             if (!url || url === '#') return;
 
             const cleanUrl = normalizeUrl(url);
 
-            currentRefId = refId !== undefined && refId !== null ? refId : 0;
+            currentArticleIndex = index !== undefined && index !== null ? index : 0;
 
             currentArticleTitle = title || "Publication sans titre";
 
 
 
-            if (!isVideoModal && typeof refId === 'number') {
+            if (responseKey) {
 
-                incrementArticleViews(refId);
+                currentResponseKey = responseKey;
+
+            } else if (isVideoModal && allVideos[currentArticleIndex]) {
+
+                currentResponseKey = allVideos[currentArticleIndex].responseKey;
+
+            } else if (!isVideoModal && allArticles[currentArticleIndex]) {
+
+                currentResponseKey = allArticles[currentArticleIndex].responseKey;
+
+            } else {
+
+                currentResponseKey = getItemResponseKey({ lien: cleanUrl, titre: currentArticleTitle }, currentArticleIndex);
+
+            }
+
+
+
+            if (!isVideoModal && index !== undefined && index !== null) {
+
+                incrementArticleViews(currentArticleIndex);
 
                 renderArticles();
 
@@ -1862,7 +1922,7 @@
 
 
 
-            document.getElementById('responses-count-badge').textContent = getResponsesForRef(currentRefId).length;
+            document.getElementById('responses-count-badge').textContent = getArticleResponses(currentResponseKey).length;
 
             switchModalTab(initialTab);
 
@@ -1878,7 +1938,11 @@
 
         function openArticleByIndex(index, initialTab = 'reading') {
 
-            if (allArticles[index]) openModal(allArticles[index].titre, allArticles[index].lien, index, false, initialTab);
+            if (allArticles[index]) {
+
+                openModal(allArticles[index].titre, allArticles[index].lien, index, false, initialTab, allArticles[index].responseKey);
+
+            }
 
         }
 
@@ -1886,9 +1950,11 @@
 
         function openVideoByIndex(index, initialTab = 'reading') {
 
-            const vid = allVideos[index];
+            if (allVideos[index]) {
 
-            if (vid) openModal(vid.titre, vid.lien, vid.refId, true, initialTab);
+                openModal(allVideos[index].titre, allVideos[index].lien, index, true, initialTab, allVideos[index].responseKey);
+
+            }
 
         }
 
@@ -1900,13 +1966,15 @@
 
             if (alauneItem.isVideo) {
 
-                openModal(alauneItem.titre, alauneItem.lien, alauneItem.refId, true, initialTab);
+                const idx = allVideos.findIndex(v => v === alauneItem);
+
+                openModal(alauneItem.titre, alauneItem.lien, idx !== -1 ? idx : 0, true, initialTab, alauneItem.responseKey);
 
             } else {
 
                 const idx = allArticles.findIndex(a => a === alauneItem);
 
-                openModal(alauneItem.titre, alauneItem.lien, idx !== -1 ? idx : 0, false, initialTab);
+                openModal(alauneItem.titre, alauneItem.lien, idx !== -1 ? idx : 0, false, initialTab, alauneItem.responseKey);
 
             }
 
@@ -2072,7 +2140,7 @@
 
                 const viewsCount = getArticleViews(realIndex);
 
-                const responseCount = getResponsesForRef(realIndex).length;
+                const responseCount = getArticleResponses(art.responseKey).length;
 
                 const readingTime = getReadingTime(art.description);
 
@@ -2210,7 +2278,7 @@
 
                 const descriptionText = vid.description || 'Aucune description fournie.';
 
-                const responseCount = getResponsesForRef(vid.refId).length;
+                const responseCount = getArticleResponses(vid.responseKey).length;
 
                 const clickAction = videoId
 
@@ -2420,37 +2488,25 @@
 
 
 
-                    allItems.forEach((item) => {
+                    allItems.forEach((item, i) => {
+
+                        const key = getItemResponseKey(item, i);
+
+                        item.responseKey = key;
+
+                        if (item.rawResponses) {
+
+                            allResponses[key] = parseResponsesString(item.rawResponses);
+
+                        }
 
                         if (item.isVideo) {
 
-                            const videoIndex = allVideos.length;
-
-                            const ytId = getYouTubeId(item.lien);
-
-                            item.refId = ytId ? `video_${ytId}` : `video_${videoIndex}`;
-
                             allVideos.push(item);
-
-                            if (item.rawResponses) {
-
-                                allResponses[item.refId] = parseRawResponses(item.rawResponses);
-
-                            }
 
                         } else {
 
-                            const articleIndex = allArticles.length;
-
-                            item.refId = articleIndex;
-
                             allArticles.push(item);
-
-                            if (item.rawResponses) {
-
-                                allResponses[articleIndex] = parseRawResponses(item.rawResponses);
-
-                            }
 
                         }
 
@@ -2468,7 +2524,7 @@
 
                         const labelText = isVid ? "À la une • Vidéo récente" : "À la une • Article récent";
 
-                        const alauneRespCount = getResponsesForRef(alauneItem.refId).length;
+                        const alauneRespCount = getArticleResponses(alauneItem.responseKey).length;
 
 
 
