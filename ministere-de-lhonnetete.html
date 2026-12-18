@@ -658,7 +658,7 @@
 
                 <button onclick="switchModalTab('reading')" id="tab-reading-btn" class="text-orange-400 border-b-2 border-orange-400 pb-1 transition cursor-pointer">
 
-                    <i class="fa-solid fa-book-open mr-1"></i> Lecture de l'article
+                    <i class="fa-solid fa-book-open mr-1"></i> Lecture
 
                 </button>
 
@@ -840,7 +840,7 @@
 
         let currentSelectedCategory = 'Tous';
 
-        let currentArticleIndex = 0;
+        let currentRefId = 0;
 
         let currentArticleTitle = '';
 
@@ -1442,7 +1442,59 @@
 
 
 
-        function getArticleResponses(index) { return allResponses[index] || []; }
+        function getResponsesForRef(refId) {
+
+            return allResponses[refId] || [];
+
+        }
+
+
+
+        function parseRawResponses(rawResponses) {
+
+            const list = [];
+
+            if (!rawResponses) return list;
+
+            rawResponses.split('||').forEach(respStr => {
+
+                const trimmed = respStr.trim();
+
+                if (!trimmed) return;
+
+                const match = trimmed.match(/^\[(.*?)\]\s*:\s*(.+)$/);
+
+                if (match) {
+
+                    const authorDate = match[1];
+
+                    const text = match[2];
+
+                    const lastOpenParen = authorDate.lastIndexOf('(');
+
+                    let author = authorDate, respDate = "";
+
+                    if (lastOpenParen !== -1) {
+
+                        author = authorDate.substring(0, lastOpenParen).trim();
+
+                        respDate = authorDate.substring(lastOpenParen + 1, authorDate.length - 1).trim();
+
+                    }
+
+                    list.push({ author, text, date: respDate });
+
+                } else {
+
+                    list.push({ author: "Citoyen", text: trimmed, date: "" });
+
+                }
+
+            });
+
+            return list;
+
+        }
 
 
 
@@ -1466,7 +1518,7 @@
 
             formData.append('position', 'reponse');
 
-            formData.append('ref_id', currentArticleIndex);
+            formData.append('ref_id', currentRefId);
 
             formData.append('titre', author);
 
@@ -1568,7 +1620,7 @@
 
             const countBadge = document.getElementById('responses-count-badge');
 
-            const responses = getArticleResponses(currentArticleIndex);
+            const responses = getResponsesForRef(currentRefId);
 
             countBadge.textContent = responses.length;
 
@@ -1738,21 +1790,21 @@
 
 
 
-        function openModal(title, url, index, isVideoModal = false) {
+        function openModal(title, url, refId, isVideoModal = false, initialTab = 'reading') {
 
             if (!url || url === '#') return;
 
             const cleanUrl = normalizeUrl(url);
 
-            currentArticleIndex = index !== undefined && index !== null ? index : 0;
+            currentRefId = refId !== undefined && refId !== null ? refId : 0;
 
-            currentArticleTitle = title || "Article sans titre";
+            currentArticleTitle = title || "Publication sans titre";
 
 
 
-            if (!isVideoModal && index !== undefined && index !== null) {
+            if (!isVideoModal && typeof refId === 'number') {
 
-                incrementArticleViews(currentArticleIndex);
+                incrementArticleViews(refId);
 
                 renderArticles();
 
@@ -1761,6 +1813,20 @@
 
 
             document.getElementById('modal-title').textContent = currentArticleTitle;
+
+            const readingBtn = document.getElementById('tab-reading-btn');
+
+            if (readingBtn) {
+
+                readingBtn.innerHTML = isVideoModal
+
+                    ? `<i class="fa-solid fa-play mr-1"></i> Lecture de la vidéo`
+
+                    : `<i class="fa-solid fa-book-open mr-1"></i> Lecture de l'article`;
+
+            }
+
+
 
             const iframeEl = document.getElementById('modal-iframe');
 
@@ -1778,7 +1844,7 @@
 
                 videoEl.classList.remove('hidden');
 
-                videoEl.play().catch(() => {});
+                if (initialTab === 'reading') videoEl.play().catch(() => {});
 
             } else {
 
@@ -1796,9 +1862,9 @@
 
 
 
-            switchModalTab('reading');
+            document.getElementById('responses-count-badge').textContent = getResponsesForRef(currentRefId).length;
 
-            document.getElementById('responses-count-badge').textContent = isVideoModal ? 0 : getArticleResponses(currentArticleIndex).length;
+            switchModalTab(initialTab);
 
 
 
@@ -1810,35 +1876,37 @@
 
 
 
-        function openArticleByIndex(index) {
+        function openArticleByIndex(index, initialTab = 'reading') {
 
-            if (allArticles[index]) openModal(allArticles[index].titre, allArticles[index].lien, index, false);
-
-        }
-
-
-
-        function openVideoByIndex(index) {
-
-            if (allVideos[index]) openModal(allVideos[index].titre, allVideos[index].lien, null, true);
+            if (allArticles[index]) openModal(allArticles[index].titre, allArticles[index].lien, index, false, initialTab);
 
         }
 
 
 
-        function openAlaUne() {
+        function openVideoByIndex(index, initialTab = 'reading') {
+
+            const vid = allVideos[index];
+
+            if (vid) openModal(vid.titre, vid.lien, vid.refId, true, initialTab);
+
+        }
+
+
+
+        function openAlaUne(initialTab = 'reading') {
 
             if (!alauneItem) return;
 
             if (alauneItem.isVideo) {
 
-                openModal(alauneItem.titre, alauneItem.lien, null, true);
+                openModal(alauneItem.titre, alauneItem.lien, alauneItem.refId, true, initialTab);
 
             } else {
 
                 const idx = allArticles.findIndex(a => a === alauneItem);
 
-                openModal(alauneItem.titre, alauneItem.lien, idx !== -1 ? idx : 0, false);
+                openModal(alauneItem.titre, alauneItem.lien, idx !== -1 ? idx : 0, false, initialTab);
 
             }
 
@@ -2004,7 +2072,7 @@
 
                 const viewsCount = getArticleViews(realIndex);
 
-                const responseCount = (allResponses[realIndex] || []).length;
+                const responseCount = getResponsesForRef(realIndex).length;
 
                 const readingTime = getReadingTime(art.description);
 
@@ -2052,11 +2120,17 @@
 
                         </div>
 
-                        <div class="p-6 pt-0">
+                        <div class="p-6 pt-0 flex items-center justify-between gap-2">
 
-                            <button onclick="openArticleByIndex(${realIndex})" class="text-orange-400 font-bold text-sm hover:underline inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0">
+                            <button onclick="openArticleByIndex(${realIndex}, 'reading')" class="text-orange-400 font-bold text-sm hover:underline inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0">
 
                                 Lire l'article complet <i class="fa-solid fa-arrow-right text-xs"></i>
+
+                            </button>
+
+                            <button onclick="openArticleByIndex(${realIndex}, 'responses')" class="text-gray-300 hover:text-orange-400 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer bg-orange-950/40 px-3 py-1.5 rounded-xl border border-orange-500/20 transition">
+
+                                <i class="fa-solid fa-comments"></i> <span>${responseCount}</span>
 
                             </button>
 
@@ -2136,6 +2210,8 @@
 
                 const descriptionText = vid.description || 'Aucune description fournie.';
 
+                const responseCount = getResponsesForRef(vid.refId).length;
+
                 const clickAction = videoId
 
                     ? `playVideoInline('${uniqueId}', '${videoId}')`
@@ -2184,7 +2260,13 @@
 
                                 <div class="desc-text text-gray-300 text-sm leading-relaxed whitespace-pre-line line-clamp-5">${escapeHtml(descriptionText)}</div>
 
-                                <div class="text-center py-1">
+                                <div class="flex items-center justify-between pt-2">
+
+                                    <button onclick="openVideoByIndex(${realVideoIndex}, 'responses')" class="bg-orange-950/50 hover:bg-orange-500 text-orange-300 hover:text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-orange-500/30 inline-flex items-center gap-1.5 transition cursor-pointer">
+
+                                        <i class="fa-solid fa-comments"></i> <span>Réponses (${responseCount})</span>
+
+                                    </button>
 
                                     <button onclick="toggleDesc(this)" class="bg-orange-950/50 hover:bg-orange-500 text-orange-400 hover:text-white w-9 h-9 rounded-full inline-flex items-center justify-center transition shadow-sm cursor-pointer border border-orange-500/30" aria-label="Développer">
 
@@ -2342,55 +2424,31 @@
 
                         if (item.isVideo) {
 
+                            const videoIndex = allVideos.length;
+
+                            const ytId = getYouTubeId(item.lien);
+
+                            item.refId = ytId ? `video_${ytId}` : `video_${videoIndex}`;
+
                             allVideos.push(item);
+
+                            if (item.rawResponses) {
+
+                                allResponses[item.refId] = parseRawResponses(item.rawResponses);
+
+                            }
 
                         } else {
 
                             const articleIndex = allArticles.length;
 
+                            item.refId = articleIndex;
+
                             allArticles.push(item);
 
                             if (item.rawResponses) {
 
-                                allResponses[articleIndex] = [];
-
-                                item.rawResponses.split('||').forEach(respStr => {
-
-                                    const trimmed = respStr.trim();
-
-                                    if (trimmed) {
-
-                                        const match = trimmed.match(/^\[(.*?)\]\s*:\s*(.+)$/);
-
-                                        if (match) {
-
-                                            const authorDate = match[1];
-
-                                            const text = match[2];
-
-                                            const lastOpenParen = authorDate.lastIndexOf('(');
-
-                                            let author = authorDate, respDate = "";
-
-                                            if (lastOpenParen !== -1) {
-
-                                                author = authorDate.substring(0, lastOpenParen).trim();
-
-                                                respDate = authorDate.substring(lastOpenParen + 1, authorDate.length - 1).trim();
-
-                                            }
-
-                                            allResponses[articleIndex].push({ author, text, date: respDate });
-
-                                        } else {
-
-                                            allResponses[articleIndex].push({ author: "Citoyen", text: trimmed, date: "" });
-
-                                        }
-
-                                    }
-
-                                });
+                                allResponses[articleIndex] = parseRawResponses(item.rawResponses);
 
                             }
 
@@ -2410,6 +2468,8 @@
 
                         const labelText = isVid ? "À la une • Vidéo récente" : "À la une • Article récent";
 
+                        const alauneRespCount = getResponsesForRef(alauneItem.refId).length;
+
 
 
                         alauneContainer.innerHTML = `
@@ -2426,11 +2486,21 @@
 
                                     </div>
 
-                                    <button onclick="openAlaUne()" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl text-xs font-black transition shadow-lg shadow-orange-500/25 inline-flex items-center gap-2 cursor-pointer shrink-0">
+                                    <div class="flex flex-wrap items-center gap-2 shrink-0">
 
-                                        ${isVid ? 'Visionner la vidéo' : "Lire l'article complet"} <i class="${isVid ? 'fa-solid fa-play' : 'fa-solid fa-arrow-right'} text-xs"></i>
+                                        <button onclick="openAlaUne('responses')" class="bg-orange-950/60 hover:bg-orange-900 text-orange-300 border border-orange-500/40 px-4 py-2.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 cursor-pointer">
 
-                                    </button>
+                                            <i class="fa-solid fa-comments"></i> <span>Réponses (${alauneRespCount})</span>
+
+                                        </button>
+
+                                        <button onclick="openAlaUne('reading')" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl text-xs font-black transition shadow-lg shadow-orange-500/25 inline-flex items-center gap-2 cursor-pointer">
+
+                                            ${isVid ? 'Visionner la vidéo' : "Lire l'article complet"} <i class="${isVid ? 'fa-solid fa-play' : 'fa-solid fa-arrow-right'} text-xs"></i>
+
+                                        </button>
+
+                                    </div>
 
                                 </div>
 
