@@ -388,7 +388,7 @@
 
     <div class="boutons-header">
 
-        <button id="btn-son" onclick="toggleSon()" title="Activer / couper l'ambiance sonore">🕊️</button>
+        <button type="button" id="btn-son" onclick="toggleSon()" title="Activer / couper l'ambiance sonore">🕊️</button>
 
     </div>
 
@@ -504,7 +504,7 @@
 
                     <div id="category-filters" class="flex flex-wrap gap-2 w-full sm:w-auto">
 
-                        <button onclick="filterByCategory('Tous')" class="cat-pill active bg-orange-500 text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer">Tous</button>
+                        <button type="button" onclick="filterByCategory('Tous')" class="cat-pill active bg-orange-500 text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer">Tous</button>
 
                     </div>
 
@@ -540,7 +540,7 @@
 
             <div id="load-more-container" class="text-center pt-6 hidden">
 
-                <button onclick="showMoreArticles()" class="bg-orange-950/50 hover:bg-orange-500 hover:text-white text-orange-400 font-bold text-sm px-6 py-3 rounded-xl transition border border-orange-500/30 shadow-sm cursor-pointer inline-flex items-center gap-2">
+                <button type="button" onclick="showMoreArticles()" class="bg-orange-950/50 hover:bg-orange-500 hover:text-white text-orange-400 font-bold text-sm px-6 py-3 rounded-xl transition border border-orange-500/30 shadow-sm cursor-pointer inline-flex items-center gap-2">
 
                     <span>Charger plus d'articles</span> <i class="fa-solid fa-chevron-down text-xs"></i>
 
@@ -586,7 +586,7 @@
 
             <div id="load-more-videos-container" class="text-center pt-6 hidden">
 
-                <button onclick="showMoreVideos()" class="bg-orange-950/50 hover:bg-orange-500 hover:text-white text-orange-400 font-bold text-sm px-6 py-3 rounded-xl transition border border-orange-500/30 shadow-sm cursor-pointer inline-flex items-center gap-2">
+                <button type="button" onclick="showMoreVideos()" class="bg-orange-950/50 hover:bg-orange-500 hover:text-white text-orange-400 font-bold text-sm px-6 py-3 rounded-xl transition border border-orange-500/30 shadow-sm cursor-pointer inline-flex items-center gap-2">
 
                     <span>Charger plus de vidéos</span> <i class="fa-solid fa-chevron-down text-xs"></i>
 
@@ -636,13 +636,13 @@
 
                 <div class="flex items-center gap-3">
 
-                    <button onclick="shareCurrentArticle()" class="bg-white/10 hover:bg-white/20 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
+                    <button type="button" onclick="shareCurrentArticle()" class="bg-white/10 hover:bg-white/20 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer">
 
                         <i class="fa-solid fa-share-nodes"></i> <span class="hidden sm:inline">Partager</span>
 
                     </button>
 
-                    <button onclick="closeModal()" aria-label="Fermer" class="text-gray-300 hover:text-white text-xl font-bold w-10 h-10 rounded-full bg-white/10 flex items-center justify-center transition shrink-0 cursor-pointer">
+                    <button type="button" onclick="closeModal()" aria-label="Fermer" class="text-gray-300 hover:text-white text-xl font-bold w-10 h-10 rounded-full bg-white/10 flex items-center justify-center transition shrink-0 cursor-pointer">
 
                         <i class="fa-solid fa-xmark"></i>
 
@@ -656,13 +656,13 @@
 
             <div class="bg-slate-950/60 border-b border-orange-500/20 px-6 py-2 flex items-center gap-4 shrink-0 text-sm font-bold">
 
-                <button onclick="switchModalTab('reading')" id="tab-reading-btn" class="text-orange-400 border-b-2 border-orange-400 pb-1 transition cursor-pointer">
+                <button type="button" onclick="switchModalTab('reading')" id="tab-reading-btn" class="text-orange-400 border-b-2 border-orange-400 pb-1 transition cursor-pointer">
 
                     <i class="fa-solid fa-book-open mr-1"></i> Lecture
 
                 </button>
 
-                <button onclick="switchModalTab('responses')" id="tab-responses-btn" class="text-gray-400 hover:text-orange-400 pb-1 transition cursor-pointer">
+                <button type="button" onclick="switchModalTab('responses')" id="tab-responses-btn" class="text-gray-400 hover:text-orange-400 pb-1 transition cursor-pointer">
 
                     <i class="fa-solid fa-comments mr-1"></i> Réponses citoyennes (<span id="responses-count-badge">0</span>)
 
@@ -702,7 +702,7 @@
 
                             <div class="flex justify-end">
 
-                                <button onclick="submitResponse(this)" class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition shadow-md shadow-orange-500/20 cursor-pointer inline-flex items-center gap-2">
+                                <button type="button" onclick="submitResponse(this)" class="bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition shadow-md shadow-orange-500/20 cursor-pointer inline-flex items-center gap-2">
 
                                     <i class="fa-solid fa-paper-plane"></i><span>Publier la réponse</span>
 
@@ -718,7 +718,17 @@
 
                     <div class="space-y-3">
 
-                        <h5 class="font-bold text-gray-300 text-sm uppercase tracking-wider">Réponses de la communauté</h5>
+                        <div class="flex items-center justify-between">
+
+                            <h5 class="font-bold text-gray-300 text-sm uppercase tracking-wider">Réponses de la communauté</h5>
+
+                            <button type="button" onclick="loadDataFromSheet()" class="text-xs text-orange-400 hover:text-orange-300 font-bold inline-flex items-center gap-1 cursor-pointer">
+
+                                <i class="fa-solid fa-rotate-right"></i> Actualiser
+
+                            </button>
+
+                        </div>
 
                         <div id="responses-list" class="space-y-3"></div>
 
@@ -1560,11 +1570,25 @@
 
             fetch(scriptUrl, { method: 'POST', body: formData })
 
-            .then(response => response.json())
+            .then(async response => {
+
+                const rawText = await response.text();
+
+                try {
+
+                    return JSON.parse(rawText);
+
+                } catch (_) {
+
+                    return { result: response.ok ? 'success' : 'error', raw: rawText };
+
+                }
+
+            })
 
             .then(result => {
 
-                if (result.result === 'success') {
+                if (result && result.result === 'success') {
 
                     if (!allResponses[currentResponseKey]) allResponses[currentResponseKey] = [];
 
@@ -1589,8 +1613,6 @@
                     renderArticles();
 
                     renderVideos();
-
-                    setTimeout(loadDataFromSheet, 1500);
 
                 } else {
 
@@ -2080,7 +2102,7 @@
 
                 const safeCatArg = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-                html += `<button onclick="filterByCategory('${safeCatArg}')" class="${isActive ? 'bg-orange-500 text-white' : 'bg-slate-900 text-gray-300 hover:bg-orange-950/50 border border-orange-500/30'} px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer">${escapeHtml(cat)}</button>`;
+                html += `<button type="button" onclick="filterByCategory('${safeCatArg}')" class="${isActive ? 'bg-orange-500 text-white' : 'bg-slate-900 text-gray-300 hover:bg-orange-950/50 border border-orange-500/30'} px-3 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer">${escapeHtml(cat)}</button>`;
 
             });
 
@@ -2190,13 +2212,13 @@
 
                         <div class="p-6 pt-0 flex items-center justify-between gap-2">
 
-                            <button onclick="openArticleByIndex(${realIndex}, 'reading')" class="text-orange-400 font-bold text-sm hover:underline inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0">
+                            <button type="button" onclick="openArticleByIndex(${realIndex}, 'reading')" class="text-orange-400 font-bold text-sm hover:underline inline-flex items-center gap-1.5 cursor-pointer bg-transparent border-0 p-0">
 
                                 Lire l'article complet <i class="fa-solid fa-arrow-right text-xs"></i>
 
                             </button>
 
-                            <button onclick="openArticleByIndex(${realIndex}, 'responses')" class="text-gray-300 hover:text-orange-400 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer bg-orange-950/40 px-3 py-1.5 rounded-xl border border-orange-500/20 transition">
+                            <button type="button" onclick="openArticleByIndex(${realIndex}, 'responses')" class="text-gray-300 hover:text-orange-400 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer bg-orange-950/40 px-3 py-1.5 rounded-xl border border-orange-500/20 transition">
 
                                 <i class="fa-solid fa-comments"></i> <span>${responseCount}</span>
 
@@ -2330,13 +2352,13 @@
 
                                 <div class="flex items-center justify-between pt-2">
 
-                                    <button onclick="openVideoByIndex(${realVideoIndex}, 'responses')" class="bg-orange-950/50 hover:bg-orange-500 text-orange-300 hover:text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-orange-500/30 inline-flex items-center gap-1.5 transition cursor-pointer">
+                                    <button type="button" onclick="openVideoByIndex(${realVideoIndex}, 'responses')" class="bg-orange-950/50 hover:bg-orange-500 text-orange-300 hover:text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-orange-500/30 inline-flex items-center gap-1.5 transition cursor-pointer">
 
                                         <i class="fa-solid fa-comments"></i> <span>Réponses (${responseCount})</span>
 
                                     </button>
 
-                                    <button onclick="toggleDesc(this)" class="bg-orange-950/50 hover:bg-orange-500 text-orange-400 hover:text-white w-9 h-9 rounded-full inline-flex items-center justify-center transition shadow-sm cursor-pointer border border-orange-500/30" aria-label="Développer">
+                                    <button type="button" onclick="toggleDesc(this)" class="bg-orange-950/50 hover:bg-orange-500 text-orange-400 hover:text-white w-9 h-9 rounded-full inline-flex items-center justify-center transition shadow-sm cursor-pointer border border-orange-500/30" aria-label="Développer">
 
                                         <i class="fa-solid fa-chevron-down arrow-icon text-xs"></i>
 
@@ -2544,13 +2566,13 @@
 
                                     <div class="flex flex-wrap items-center gap-2 shrink-0">
 
-                                        <button onclick="openAlaUne('responses')" class="bg-orange-950/60 hover:bg-orange-900 text-orange-300 border border-orange-500/40 px-4 py-2.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 cursor-pointer">
+                                        <button type="button" onclick="openAlaUne('responses')" class="bg-orange-950/60 hover:bg-orange-900 text-orange-300 border border-orange-500/40 px-4 py-2.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-2 cursor-pointer">
 
                                             <i class="fa-solid fa-comments"></i> <span>Réponses (${alauneRespCount})</span>
 
                                         </button>
 
-                                        <button onclick="openAlaUne('reading')" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl text-xs font-black transition shadow-lg shadow-orange-500/25 inline-flex items-center gap-2 cursor-pointer">
+                                        <button type="button" onclick="openAlaUne('reading')" class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl text-xs font-black transition shadow-lg shadow-orange-500/25 inline-flex items-center gap-2 cursor-pointer">
 
                                             ${isVid ? 'Visionner la vidéo' : "Lire l'article complet"} <i class="${isVid ? 'fa-solid fa-play' : 'fa-solid fa-arrow-right'} text-xs"></i>
 
@@ -2579,6 +2601,16 @@
                     renderArticles();
 
                     renderVideos();
+
+
+
+                    if (currentResponseKey && !document.getElementById('content-modal').classList.contains('hidden')) {
+
+                        document.getElementById('responses-count-badge').textContent = getArticleResponses(currentResponseKey).length;
+
+                        renderResponsesList();
+
+                    }
 
                 }
 
